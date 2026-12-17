@@ -4,7 +4,7 @@ export const siteConfig = {
     title: "Strony internetowe, sklepy i systemy dla firm",
     description:
         "Projektuję i programuję szybkie strony internetowe, sklepy online i dedykowane systemy B2B dla firm. Kod pisany na zamówienie, wycena w 24 godziny, faktura VAT.",
-    url: "https://www.automatyzuj.it",
+    url: "https://www.automatyzuj.com.pl",
     locale: "pl_PL",
     founder: {
         name: "Jakub Ławniczak",
