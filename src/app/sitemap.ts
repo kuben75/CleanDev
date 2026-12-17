@@ -1,44 +1,46 @@
-import { MetadataRoute } from 'next';
-import { seoCities } from '@/content/seo-cities';
-import { projects } from '@/content/projects';
+import { MetadataRoute } from "next";
+import { seoCities } from "@/content/seo-cities";
+import { orderedProjects } from "@/lib/projects";
+import { absoluteUrl, CONTENT_UPDATED } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = 'https://www.automatyzuj.it';
-
-    const cityUrls = seoCities.map((city) => ({
-        url: `${baseUrl}/tworzenie-stron/${city.slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'monthly' as const,
-        priority: 0.8,
-    }));
-
-    const projectUrls = projects.map((project) => ({
-        url: `${baseUrl}/realizacje/${project.id}`,
-        lastModified: new Date(),
-        changeFrequency: 'monthly' as const,
-        priority: 0.9,
-    }));
+    const lastModified = CONTENT_UPDATED;
 
     return [
         {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 1.0,
+            url: absoluteUrl("/"),
+            lastModified,
+            changeFrequency: "weekly",
+            priority: 1,
+            images: orderedProjects.map((project) => absoluteUrl(project.imagePath)),
         },
         {
-            url: `${baseUrl}/realizacje`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
+            url: absoluteUrl("/realizacje"),
+            lastModified,
+            changeFrequency: "weekly",
             priority: 0.9,
+            images: orderedProjects.map((project) => absoluteUrl(project.imagePath)),
         },
+        ...orderedProjects.map((project) => ({
+            url: absoluteUrl(`/realizacje/${project.id}`),
+            lastModified,
+            changeFrequency: "monthly" as const,
+            priority: 0.8,
+            images: [...new Set([project.imagePath, ...project.desktopGallery, ...(project.mobileGallery ?? [])])].map((src) =>
+                absoluteUrl(src),
+            ),
+        })),
+        ...seoCities.map((city) => ({
+            url: absoluteUrl(`/tworzenie-stron/${city.slug}`),
+            lastModified,
+            changeFrequency: "monthly" as const,
+            priority: 0.8,
+        })),
         {
-            url: `${baseUrl}/polityka-prywatnosci`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
+            url: absoluteUrl("/polityka-prywatnosci"),
+            lastModified,
+            changeFrequency: "yearly",
+            priority: 0.2,
         },
-        ...cityUrls,
-        ...projectUrls,
     ];
 }

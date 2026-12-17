@@ -268,6 +268,11 @@ export const projects: IProject[] = [
             "/img/hatsumi/8.png",
             "/img/hatsumi/9.png"
         ],
-        mobileGallery: []
+        mobileGallery: [
+            "/img/hatsumi/1-mobile.png",
+            "/img/hatsumi/2-mobile.png",
+            "/img/hatsumi/3-mobile.png",
+            "/img/hatsumi/4-mobile.png",
+        ]
     }
 ];

@@ -6,16 +6,19 @@ A modern B2B digital business card and portfolio focused on conversion. Built fr
 
 * **Framework:** [Next.js 16](https://nextjs.org/) (App Router, Turbopack)
 * **Language:** TypeScript
-* **Styling:** Tailwind CSS (with full Dark/Light Mode support)
+* **Styling:** Tailwind CSS 4 (design tokens, full Dark/Light Mode support)
+* **3D:** Three.js + React Three Fiber (real-time hero scene, lazy-loaded)
+* **Typography:** Archivo variable (width axis) via `next/font`
 * **Icons:** Lucide React
 * **Infrastructure:** Resend (email notifications), Cal.com (booking system)
 
 ##  Key Features
 
-* **Performance:** Static rendering and optimized assets (Next/Image).
-* **Editorial Design:** Minimalist interface based on sharp typography and solid borders, free of unnecessary shadows.
-* **Lead Generation:** Seamless built-in contact forms and direct integration with a meeting scheduling widget.
-* **Dynamic Portfolio:** Scalable project grid divided into featured case studies (Home) and a full archive (`/realizacje`).
+* **Performance:** Static rendering, AVIF/WebP images, the WebGL scene loads only after first paint and pauses off-screen.
+* **3D brand mark:** The "//" logo rendered as a glass-and-emerald object; a pre-rendered frame of the same scene is the instant poster and the Open Graph artwork.
+* **Lead Generation:** Site-wide quote dialog, full contact form and direct integration with a meeting scheduling widget.
+* **SEO:** Per-page canonical URLs and Open Graph images, schema.org graph (ProfessionalService, Person, FAQPage, BreadcrumbList, CreativeWork, Service), image sitemap, `llms.txt`.
+* **Dynamic Portfolio:** Featured case studies (Home) and a full archive (`/realizacje`).
 
 ##  Local Setup
 

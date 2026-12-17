@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Maximize2 } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
@@ -10,87 +11,64 @@ import { IProjectGalleryProps } from "@/types/project.gallery";
 export default function ProjectGallery({ desktopGallery, mobileGallery = [], title }: IProjectGalleryProps) {
     const [index, setIndex] = useState(-1);
 
-    const allImages = [...desktopGallery, ...mobileGallery];
-    const slides = allImages.map((src) => ({ src }));
-
-    const openLightbox = (isMobile: boolean, localIndex: number) => {
-        if (isMobile) {
-            setIndex(desktopGallery.length + localIndex);
-        } else {
-            setIndex(localIndex);
-        }
-    };
+    const slides = [...desktopGallery, ...mobileGallery].map((src) => ({ src }));
 
     return (
         <div className="space-y-16">
-
             {desktopGallery.length > 0 && (
-                <div className="space-y-6">
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-                        <span className="w-6 h-[2px] bg-slate-900 dark:bg-white"></span>
-                        Widoki Desktop
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-                        {desktopGallery.map((imgSrc, idx) => (
-                            <button
-                                key={`desktop-${idx}`}
-                                type="button"
-                                onClick={() => openLightbox(false, idx)}
-                                aria-label={`Powiększ zrzut ekranu widoku desktopowego - ${idx + 1}`}
-                                className="relative w-full block aspect-video md:aspect-[16/10] overflow-hidden rounded-sm border border-slate-200 dark:border-slate-800 cursor-pointer group bg-slate-100 dark:bg-slate-900"
-                            >
-                                <Image
-                                    src={imgSrc}
-                                    alt={`Desktop Screen ${title} - ${idx + 1}`}
-                                    className="object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
-                                    fill
-                                    quality={90}
-                                    sizes="(max-width: 768px) 100vw, 50vw"
-                                />
-                                <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-colors duration-300 flex items-center justify-center">
-                                    <span className="opacity-0 group-hover:opacity-100 bg-white/95 text-slate-900 text-sm font-bold px-5 py-2.5 rounded-sm transition-all duration-300 transform translate-y-4 group-hover:translate-y-0">
-                                        Powiększ
+                <div>
+                    <h3 className="display-sm mb-6">Widoki na komputerze</h3>
+                    <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-7">
+                        {desktopGallery.map((src, idx) => (
+                            <li key={src}>
+                                <button
+                                    type="button"
+                                    onClick={() => setIndex(idx)}
+                                    aria-label={`Powiększ zrzut ekranu ${idx + 1} z ${desktopGallery.length} — ${title}, komputer`}
+                                    className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line-strong bg-sunken"
+                                >
+                                    <Image
+                                        src={src}
+                                        alt={`${title} — zrzut ekranu ${idx + 1}, widok na komputerze`}
+                                        fill
+                                        quality={90}
+                                        sizes="(max-width: 768px) 92vw, 44vw"
+                                        className="object-cover object-top transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
+                                    />
+                                    <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-[#070b16]/80 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                                        <Maximize2 className="h-4 w-4" aria-hidden="true" />
                                     </span>
-                                </div>
-                            </button>
+                                </button>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </div>
             )}
 
             {mobileGallery.length > 0 && (
-                <div className="space-y-6">
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-                        <span className="w-6 h-[2px] bg-slate-900 dark:bg-white"></span>
-                        Widoki Mobilne
-                    </h3>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                        {mobileGallery.map((imgSrc, idx) => (
-                            <button
-                                key={`mobile-${idx}`}
-                                type="button"
-                                onClick={() => openLightbox(true, idx)}
-                                aria-label={`Powiększ zrzut ekranu widoku mobilnego - ${idx + 1}`}
-                                className="relative w-full block aspect-[9/16] overflow-hidden rounded-[2rem] border-[6px] border-slate-800 dark:border-slate-900 shadow-xl cursor-pointer group bg-slate-100 dark:bg-slate-900"
-                            >
-                                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/3 h-4 bg-slate-800 dark:bg-slate-900 rounded-b-xl z-20"></div>
-
-                                <Image
-                                    src={imgSrc}
-                                    alt={`Mobile Screen ${title} - ${idx + 1}`}
-                                    className="object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out z-10"
-                                    fill
-                                    quality={90}
-                                    sizes="(max-width: 768px) 50vw, 25vw"
-                                />
-                                <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/40 transition-colors duration-300 flex items-center justify-center z-30">
-                                    <span className="opacity-0 group-hover:opacity-100 bg-white/95 text-slate-900 text-xs font-bold px-3 py-2 rounded-sm transition-all duration-300 transform translate-y-4 group-hover:translate-y-0">
-                                        Powiększ
-                                    </span>
-                                </div>
-                            </button>
+                <div>
+                    <h3 className="display-sm mb-6">Widoki na telefonie</h3>
+                    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 lg:grid-cols-6">
+                        {mobileGallery.map((src, idx) => (
+                            <li key={src}>
+                                <button
+                                    type="button"
+                                    onClick={() => setIndex(desktopGallery.length + idx)}
+                                    aria-label={`Powiększ zrzut ekranu ${idx + 1} z ${mobileGallery.length} — ${title}, telefon`}
+                                    className="group relative block aspect-[9/19.4] w-full cursor-zoom-in overflow-hidden rounded-[1.4rem] border-[5px] border-[#0b101c] bg-[#0b101c] shadow-[var(--shadow-stage)]"
+                                >
+                                    <Image
+                                        src={src}
+                                        alt={`${title} — zrzut ekranu ${idx + 1}, widok na telefonie`}
+                                        fill
+                                        quality={90}
+                                        sizes="(max-width: 768px) 44vw, 16vw"
+                                        className="rounded-[1rem] object-cover object-top transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
+                                    />
+                                </button>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </div>
             )}
 

@@ -35,7 +35,8 @@ export async function sendEmailAction(formData: FormData) {
         name: formData.get("name"),
         email: formData.get("email"),
         subject: formData.get("subject"),
-        message: formData.get("message"),
+        message: formData.get("message") || undefined,
+        phone: formData.get("phone") || undefined,
         projectType: formData.get("projectType"),
     };
 
@@ -45,7 +46,7 @@ export async function sendEmailAction(formData: FormData) {
         return { error: parsed.error.issues[0]?.message || "Błąd walidacji danych." };
     }
 
-    const { name, email, subject, message, projectType } = parsed.data;
+    const { name, email, subject, message, phone, projectType } = parsed.data;
 
     try {
         const { error: sendError } = await resend.emails.send({
@@ -53,7 +54,7 @@ export async function sendEmailAction(formData: FormData) {
             to: "automatyzuj.it@gmail.com",
             replyTo: email,
             subject: `Nowe zapytanie: ${subject} (${projectType})`,
-            text: `Wiadomość z portfolio:\n\nImię: ${name}\nE-mail: ${email}\nTyp projektu: ${projectType}\nTemat: ${subject}\n\nWiadomość:\n${message || 'Brak wiadomości dodatkowej.'}`,
+            text: `Wiadomość z portfolio:\n\nImię: ${name}\nE-mail: ${email}\nTelefon: ${phone || 'nie podano'}\nTyp projektu: ${projectType}\nTemat: ${subject}\n\nWiadomość:\n${message || 'Brak wiadomości dodatkowej.'}`,
         });
 
         if (sendError) {

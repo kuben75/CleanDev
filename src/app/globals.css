@@ -2,28 +2,637 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Automatyzuj.it — system wizualny
+ * Paleta wychodzi z logo: granatowy slate + szmaragd. Motyw przewodni to ukośnik
+ * znaku "//" (29° od pionu) — wraca w wypunktowaniach, maskach i hoverach.
+ */
+
+:root {
+    --bg: #f3f5f4;
+    --bg-raised: #ffffff;
+    --bg-sunken: #e7ecea;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #55627a;
+    --line: rgb(15 23 42 / 0.12);
+    --line-strong: rgb(15 23 42 / 0.26);
+    --accent: #10b981;
+    --accent-ink: #047857;
+    --on-accent: #03241a;
+    --glow: rgb(16 185 129 / 0.16);
+    --shadow-stage: 0 40px 80px -40px rgb(15 23 42 / 0.35);
+    --slant: 29deg;
+    color-scheme: light;
+}
+
+.dark {
+    --bg: #070b16;
+    --bg-raised: #0d1424;
+    --bg-sunken: #04070f;
+    --ink: #eef2f6;
+    --ink-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --line: rgb(148 163 184 / 0.16);
+    --line-strong: rgb(148 163 184 / 0.34);
+    --accent: #10b981;
+    --accent-ink: #34d399;
+    --on-accent: #03241a;
+    --glow: rgb(16 185 129 / 0.22);
+    --shadow-stage: 0 40px 90px -40px rgb(0 0 0 / 0.9);
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-bg: var(--bg);
+    --color-raised: var(--bg-raised);
+    --color-sunken: var(--bg-sunken);
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-on-accent: var(--on-accent);
+    --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --breakpoint-xs: 26rem;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        overflow-x: clip;
+    }
+
+    ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent-ink);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    summary {
+        list-style: none;
+    }
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
 @layer components {
-  .heading-1 {
-    @apply text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.05];
-  }
-  .heading-2 {
-    @apply text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight;
-  }
-  .text-body {
-    @apply text-lg sm:text-xl text-slate-600 dark:text-slate-400 leading-relaxed;
-  }
+    /* Typografia: jedna rodzina (Archivo), trzy szerokości jako trzy role. */
+    .display {
+        font-stretch: 116%;
+        font-weight: 760;
+        letter-spacing: -0.035em;
+        line-height: 0.98;
+        text-wrap: balance;
+    }
+    .display-xl {
+        font-size: clamp(2.5rem, 7.1vw, 6.9rem);
+    }
+    .display-lg {
+        font-size: clamp(2.15rem, 5.2vw, 4.6rem);
+    }
+    .display-md {
+        font-size: clamp(1.6rem, 3vw, 2.5rem);
+        line-height: 1.05;
+        letter-spacing: -0.028em;
+    }
+    .display-sm {
+        font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+        font-stretch: 110%;
+    }
+    .lead {
+        font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+        line-height: 1.6;
+        color: var(--ink-soft);
+        text-wrap: pretty;
+    }
+    .prose-body {
+        color: var(--muted);
+        line-height: 1.7;
+        text-wrap: pretty;
+    }
+    .numeral {
+        font-stretch: 62%;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+        line-height: 0.85;
+    }
+    .label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        font-stretch: 105%;
+        letter-spacing: 0.01em;
+        color: var(--muted);
+    }
 
-  .btn-primary {
-    @apply w-full md:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-slate-900 text-white font-bold border-2 border-slate-900 hover:bg-slate-800 transition-colors disabled:bg-slate-400 disabled:border-slate-400 disabled:cursor-not-allowed dark:bg-white dark:text-slate-900 dark:border-white dark:hover:bg-slate-200 rounded-sm;
-  }
-  .btn-outline {
-    @apply w-full md:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-transparent text-slate-900 font-bold border-2 border-slate-900 hover:bg-slate-50 transition-colors dark:text-white dark:border-white dark:hover:bg-slate-900 rounded-sm;
-  }
+    .shell {
+        width: 100%;
+        max-width: 84rem;
+        margin-inline: auto;
+        padding-inline: clamp(1.25rem, 4vw, 3rem);
+    }
+    .section {
+        padding-block: clamp(5rem, 11vw, 10rem);
+    }
 
-  .label-base {
-    @apply text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2 block;
-  }
-  .input-base {
-    @apply w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-5 py-4 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors placeholder:text-slate-400 rounded-sm;
-  }
+    /* Przyciski */
+    .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        min-height: 3.25rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        font-stretch: 105%;
+        font-size: 1rem;
+        line-height: 1.2;
+        border-radius: 4px;
+        overflow: hidden;
+        isolation: isolate;
+        cursor: pointer;
+        transition:
+            color 0.35s var(--ease-out-expo),
+            border-color 0.35s var(--ease-out-expo),
+            transform 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active {
+        transform: scale(0.98);
+    }
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    /* Hover: ukośna kurtyna pod kątem znaku // */
+    .btn::before {
+        content: "";
+        position: absolute;
+        inset: -1px -30%;
+        z-index: -1;
+        transform: translateX(-101%) skewX(calc(var(--slant) * -1));
+        transform-origin: left;
+        transition: transform 0.55s var(--ease-out-expo);
+    }
+    .btn:hover::before,
+    .btn:focus-visible::before {
+        transform: translateX(0) skewX(calc(var(--slant) * -1));
+    }
+    .btn-primary {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+    .btn-primary::before {
+        background: var(--ink);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+        color: var(--bg);
+    }
+    .btn-ghost {
+        border: 1.5px solid var(--line-strong);
+        color: var(--ink);
+    }
+    .btn-ghost::before {
+        background: var(--ink);
+    }
+    .btn-ghost:hover,
+    .btn-ghost:focus-visible {
+        color: var(--bg);
+        border-color: var(--ink);
+    }
+    .btn-ink {
+        background: var(--ink);
+        color: var(--bg);
+    }
+    .btn-ink::before {
+        background: var(--accent);
+    }
+    .btn-ink:hover,
+    .btn-ink:focus-visible {
+        color: var(--on-accent);
+    }
+
+    /* Link z podkreśleniem, które wjeżdża od lewej */
+    .link {
+        background-image: linear-gradient(currentColor, currentColor);
+        background-size: 100% 1.5px;
+        background-position: 0 100%;
+        background-repeat: no-repeat;
+        padding-bottom: 2px;
+        transition: background-size 0.4s var(--ease-out-expo);
+    }
+    .link:hover {
+        background-size: 0% 1.5px;
+        background-position: 100% 100%;
+    }
+    .link-quiet {
+        background-image: linear-gradient(currentColor, currentColor);
+        background-size: 0% 1.5px;
+        background-position: 0 100%;
+        background-repeat: no-repeat;
+        padding-bottom: 2px;
+        transition: background-size 0.4s var(--ease-out-expo);
+    }
+    .link-quiet:hover,
+    .link-quiet:focus-visible {
+        background-size: 100% 1.5px;
+    }
+
+    /* Formularze */
+    .field-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+    }
+    .field {
+        width: 100%;
+        min-height: 3.25rem;
+        padding: 0.8rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+        border: 1.5px solid var(--line-strong);
+        border-radius: 4px;
+        font-size: 1rem;
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+    .field::placeholder {
+        color: var(--muted);
+    }
+    .field:hover {
+        border-color: var(--muted);
+    }
+    .field:focus {
+        outline: none;
+        border-color: var(--accent-ink);
+        box-shadow: 0 0 0 4px var(--glow);
+    }
+    select.field {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.9rem center;
+        background-size: 1.1rem;
+        padding-right: 2.75rem;
+        cursor: pointer;
+    }
+
+    /* Znacznik-ukośnik zamiast kropki w listach */
+    .slash-list > li {
+        position: relative;
+        padding-left: 1.75rem;
+    }
+    .slash-list > li::before {
+        content: "";
+        position: absolute;
+        left: 0.25rem;
+        top: 0.42em;
+        width: 0.5rem;
+        height: 0.8em;
+        background: var(--accent);
+        transform: skewX(calc(var(--slant) * -1));
+        border-radius: 1px;
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.7rem;
+        font-size: 0.8125rem;
+        font-weight: 550;
+        line-height: 1.3;
+        color: var(--ink-soft);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--bg-raised) 60%, transparent);
+        white-space: nowrap;
+    }
+
+    /* Tło-siatka pod scenami */
+    .grid-floor {
+        background-image:
+            linear-gradient(var(--line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000 20%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000 20%, transparent 75%);
+    }
+}
+
+/* ——— Ruch ——— */
+
+/* Jedna zaaranżowana sekwencja wejścia w hero */
+@keyframes rise {
+    from {
+        transform: translateY(105%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+/* Nagłówek hero: od tabletu w górę wiersze schodzą po skosie znaku "//" (29°) */
+.hero-title {
+    font-size: clamp(2.3rem, 5vw, 4.9rem);
+    animation: fade-up 0.9s var(--ease-out-expo) both;
+}
+.line-mask,
+.line-mask > span {
+    display: inline;
+}
+@media (min-width: 48rem) {
+    .hero-title {
+        animation: none;
+        text-wrap: nowrap;
+    }
+    .line-mask {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.14em;
+        margin-bottom: -0.14em;
+        /* krok = interlinia × tg(29°) */
+        padding-left: calc(var(--step, 0) * 0.543em);
+    }
+    .line-mask > span {
+        display: block;
+        animation: rise 1s var(--ease-out-expo) both;
+        animation-delay: calc(var(--i, 0) * 70ms);
+    }
+}
+.enter {
+    animation: fade-up 0.9s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Przepływ automatyzacji: impuls biegnący po torze */
+@keyframes pulse-travel {
+    0% {
+        offset-distance: 0%;
+        opacity: 0;
+    }
+    6% {
+        opacity: 1;
+    }
+    94% {
+        opacity: 1;
+    }
+    100% {
+        offset-distance: 100%;
+        opacity: 0;
+    }
+}
+@keyframes dash-flow {
+    to {
+        stroke-dashoffset: -24;
+    }
+}
+@keyframes node-ping {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    50% {
+        box-shadow: 0 0 0 6px var(--glow);
+    }
+}
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+@keyframes bar-grow {
+    from {
+        transform: scaleY(0.15);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+@keyframes gauge-fill {
+    from {
+        stroke-dashoffset: var(--gauge-len);
+    }
+    to {
+        stroke-dashoffset: var(--gauge-to);
+    }
+}
+@keyframes type-line {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+@keyframes node-on {
+    0%,
+    30%,
+    100% {
+        border-color: var(--line);
+        background: var(--bg-raised);
+    }
+    4%,
+    18% {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 12%, var(--bg-raised));
+    }
+}
+@keyframes icon-on {
+    0%,
+    30%,
+    100% {
+        background: var(--bg-sunken);
+        color: var(--muted);
+    }
+    4%,
+    18% {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+}
+@keyframes flow-x {
+    0% {
+        left: 0;
+        opacity: 0;
+    }
+    3% {
+        opacity: 1;
+    }
+    77% {
+        opacity: 1;
+    }
+    80%,
+    100% {
+        left: 100%;
+        opacity: 0;
+    }
+}
+@keyframes flow-y {
+    0% {
+        top: 0;
+        opacity: 0;
+    }
+    3% {
+        opacity: 1;
+    }
+    77% {
+        opacity: 1;
+    }
+    80%,
+    100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+@keyframes spin-slow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Plakat hero: kadr z tej samej sceny 3D, skalowany dokładnie tak jak płótno WebGL */
+.hero-poster {
+    width: min(100cqw, 127.3cqh);
+    aspect-ratio: 1;
+    background:
+        url("/render/slashes-light.webp") center / contain no-repeat,
+        radial-gradient(closest-side, var(--glow), transparent 78%);
+}
+.dark .hero-poster {
+    background:
+        url("/render/slashes-dark.webp") center / contain no-repeat,
+        radial-gradient(closest-side, rgb(16 185 129 / 0.3), transparent 78%);
+}
+
+/* Dialog wyceny */
+dialog.quote-dialog {
+    margin: auto;
+    width: min(34rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg-raised);
+    color: var(--ink);
+    overflow: auto;
+    box-shadow: 0 50px 120px -30px rgb(0 0 0 / 0.55);
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    transition:
+        opacity 0.3s ease,
+        transform 0.45s var(--ease-out-expo),
+        overlay 0.45s allow-discrete,
+        display 0.45s allow-discrete;
+}
+dialog.quote-dialog[open] {
+    opacity: 1;
+    transform: none;
+}
+@starting-style {
+    dialog.quote-dialog[open] {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+}
+dialog.quote-dialog::backdrop {
+    background: rgb(4 7 15 / 0);
+    backdrop-filter: blur(0);
+    transition:
+        background 0.35s ease,
+        backdrop-filter 0.35s ease,
+        overlay 0.35s allow-discrete,
+        display 0.35s allow-discrete;
+}
+dialog.quote-dialog[open]::backdrop {
+    background: rgb(4 7 15 / 0.62);
+    backdrop-filter: blur(6px);
+}
+@starting-style {
+    dialog.quote-dialog[open]::backdrop {
+        background: rgb(4 7 15 / 0);
+        backdrop-filter: blur(0);
+    }
+}
+
+/* Akordeon FAQ — płynne rozwijanie tam, gdzie przeglądarka to wspiera */
+details.faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+        block-size 0.45s var(--ease-out-expo),
+        content-visibility 0.45s allow-discrete;
+}
+details.faq-item[open]::details-content {
+    block-size: auto;
+}
+@supports (interpolate-size: allow-keywords) {
+    :root {
+        interpolate-size: allow-keywords;
+    }
+}
+
+/* Lightbox w barwach strony */
+.yarl__root {
+    --yarl__color_backdrop: rgb(4 7 15 / 0.94);
 }

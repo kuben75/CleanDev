@@ -1,64 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
+import ServiceArt from "@/components/illustrations/ServiceArt";
 import { services } from "@/content/Services";
-import { Info } from "lucide-react";
+import { useInView, useMediaQuery } from "@/lib/hooks";
+import type { IServices } from "@/types/services";
+
+const rowStart = ["lg:row-start-1", "lg:row-start-2", "lg:row-start-3", "lg:row-start-4"];
+
+function ServiceItem({
+    service,
+    index,
+    active,
+    desktop,
+    onActivate,
+}: {
+    service: IServices;
+    index: number;
+    active: boolean;
+    desktop: boolean;
+    onActivate: () => void;
+}) {
+    const [panelRef, inView] = useInView<HTMLDivElement>({ once: true });
+
+    return (
+        <li className="border-t border-line first:border-t-0 lg:contents">
+            <h3 className={`lg:col-span-5 lg:col-start-1 ${rowStart[index]} lg:border-t lg:border-line ${index === 0 ? "lg:border-t-0" : ""}`}>
+                <button
+                    type="button"
+                    onClick={onActivate}
+                    onMouseEnter={onActivate}
+                    onFocus={onActivate}
+                    aria-pressed={desktop ? active : undefined}
+                    className={`group relative flex w-full items-center gap-4 pt-8 pb-5 text-left transition-colors duration-300 lg:cursor-pointer lg:py-7 lg:pl-7 ${
+                        active ? "text-ink" : "text-ink lg:text-muted lg:hover:text-ink"
+                    }`}
+                >
+                    {/* ukośny znacznik aktywnej pozycji */}
+                    <span
+                        aria-hidden="true"
+                        className={`absolute left-0 top-1/2 hidden h-9 w-2 -translate-y-1/2 -skew-x-[29deg] bg-accent transition-transform duration-500 ease-out-expo lg:block ${
+                            active ? "scale-y-100" : "scale-y-0"
+                        }`}
+                    />
+                    <span className="text-accent-ink" aria-hidden="true">
+                        {service.icon}
+                    </span>
+                    <span className="display display-md flex-1">{service.title}</span>
+                    <ArrowRight
+                        aria-hidden="true"
+                        className={`hidden h-5 w-5 shrink-0 transition-all duration-500 ease-out-expo lg:block ${
+                            active ? "translate-x-0 opacity-100" : "-translate-x-3 opacity-0"
+                        }`}
+                    />
+                </button>
+            </h3>
+
+            <div
+                ref={panelRef}
+                className={`pb-10 lg:col-span-7 lg:col-start-6 lg:row-span-4 lg:row-start-1 lg:pb-0 lg:transition-[opacity,transform,visibility] lg:duration-500 lg:ease-out-expo ${
+                    active ? "lg:visible lg:opacity-100" : "lg:invisible lg:translate-y-3 lg:opacity-0"
+                }`}
+            >
+                <ServiceArt id={service.id} playing={desktop ? active && inView : inView} />
+                <p className="lead mt-6 max-w-2xl">{service.description}</p>
+                <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${service.title} — co wchodzi w zakres`}>
+                    {service.modules.map((module) => (
+                        <li key={module} className="chip">
+                            {module}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </li>
+    );
+}
 
 export default function Services() {
+    const [active, setActive] = useState(0);
+    const desktop = useMediaQuery("(min-width: 64rem)");
+
     return (
-        <section id="oferta" className="py-24 md:py-32 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800 transition-colors duration-300">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-                <div className="mb-16 md:mb-24 border-b border-slate-200 dark:border-slate-800 pb-12">
-                    <h2 className="heading-1 mb-6">
-                        Co mogę dla <br className="hidden sm:block" />
-                        Ciebie zbudować?
-                    </h2>
-
-                    <div className="flex flex-col md:flex-row gap-6 md:gap-12 md:items-center justify-between">
-                        <p className="text-body max-w-xl">
-                            Nie korzystam z gotowych szablonów. Koduję infrastrukturę na zamówienie, co daje Ci pełną wolność w skalowaniu biznesu.
-                        </p>
-
-                        <div className="inline-flex items-start sm:items-center gap-4 px-6 py-5 bg-white dark:bg-slate-900 border-l-4 border-slate-900 dark:border-white shadow-sm max-w-md">
-                            <Info className="w-6 h-6 text-slate-900 dark:text-white flex-shrink-0" />
-                            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
-                                <strong className="font-bold text-slate-900 dark:text-white">Architektura modułowa:</strong> Systemy można dowolnie łączyć. Możemy zintegrować zaawansowany moduł rezerwacji z Twoją wizytówką.
-                            </p>
-                        </div>
-                    </div>
+        <section id="oferta" className="section">
+            <div className="shell">
+                <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+                    <h2 className="display display-lg lg:col-span-7">Co mogę dla Ciebie zbudować?</h2>
+                    <p className="lead lg:col-span-5">
+                        Nie korzystam z gotowych szablonów. Koduję infrastrukturę na zamówienie, co daje Ci pełną
+                        wolność w skalowaniu biznesu.
+                    </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <ul className="mt-12 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-x-12">
                     {services.map((service, index) => (
-                        <div
-                            key={index}
-                            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 md:p-10 rounded-sm hover:border-slate-400 dark:hover:border-slate-600 transition-colors duration-300 flex flex-col h-full"
-                        >
-                            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-100 dark:border-slate-800/50">
-                                <div className="w-12 h-12 flex items-center justify-center bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-white rounded-sm border border-slate-200 dark:border-slate-800">
-                                    {service.icon}
-                                </div>
-                                <h3 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                                    {service.title}
-                                </h3>
-                            </div>
-
-                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-8 flex-grow">
-                                {service.description}
-                            </p>
-
-                            <div className="flex flex-wrap gap-2">
-                                {service.modules?.map((mod, i) => (
-                                    <span
-                                        key={i}
-                                        className="px-3 py-1.5 text-xs font-bold font-mono uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-sm"
-                                    >
-                                        {mod}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
+                        <ServiceItem
+                            key={service.id}
+                            service={service}
+                            index={index}
+                            active={active === index}
+                            desktop={desktop}
+                            onActivate={() => setActive(index)}
+                        />
                     ))}
-                </div>
+                </ul>
 
+                <p className="mt-10 max-w-2xl border-l-2 border-accent pl-5 text-[0.98rem] text-ink-soft lg:mt-16">
+                    <strong className="font-bold text-ink">Architektura modułowa.</strong> Systemy można dowolnie
+                    łączyć. Możemy zintegrować zaawansowany moduł rezerwacji z Twoją wizytówką.
+                </p>
             </div>
         </section>
     );

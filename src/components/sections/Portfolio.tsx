@@ -1,90 +1,73 @@
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Grid3X3 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import DeviceStage from "@/components/ui/DeviceStage";
+import StatusBadge from "@/components/ui/StatusBadge";
 import { projects } from "@/content/projects";
-import { getStatusBadges } from "@/content/Badges";
-
-const order = ["mindcare", "cleandaw", "hatsumi", "medisure"];
-const ordered = [...projects].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-
-const featuredProjects = ordered.slice(0, 3);
+import { displayUrl, featuredProjects } from "@/lib/projects";
 
 export default function Portfolio() {
     return (
-        <section id="realizacje" className="py-24 md:py-32 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-20 md:mb-24 border-b border-slate-200 dark:border-slate-800 pb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <h2 className="heading-1">Wybrane realizacje</h2>
-                        <p className="text-body mt-6 max-w-2xl">
-                            Flagowe systemy i aplikacje, które rozwiązują realne problemy biznesowe.
-                        </p>
+        <section id="realizacje" className="section">
+            <div className="shell">
+                <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+                    <h2 className="display display-lg lg:col-span-7">Wybrane realizacje</h2>
+                    <div className="lg:col-span-5">
+                        <p className="lead">Flagowe systemy i aplikacje, które rozwiązują realne problemy biznesowe.</p>
+                        <Link href="/realizacje" className="link mt-4 inline-block font-semibold text-ink">
+                            Zobacz wszystkie projekty ({projects.length})
+                        </Link>
                     </div>
-                    <Link href="/realizacje" className="text-sm font-bold text-slate-900 dark:text-white border-b border-slate-900 dark:border-white hover:text-slate-600 dark:hover:text-slate-400 hover:border-slate-600 transition-colors shrink-0 mb-2">
-                        Zobacz wszystkie projekty →
-                    </Link>
                 </div>
 
-                <div className="space-y-24 md:space-y-32">
+                <div className="mt-16 space-y-24 lg:mt-24 lg:space-y-40">
                     {featuredProjects.map((project, index) => {
-                        const badge = getStatusBadges(project.status);
+                        const flip = index % 2 === 1;
                         return (
-                            <div
-                                key={project.id}
-                                className={`flex flex-col gap-12 md:gap-16 relative group items-center ${index % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
-                            >
-                                <div className="w-full md:w-1/2 relative z-10">
-                                    <div className="relative aspect-[4/3] md:aspect-[16/10] overflow-hidden rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
-                                        <Image
-                                            src={project.imagePath}
-                                            alt={`Podgląd projektu ${project.title}`}
-                                            fill
-                                            sizes="(max-width: 768px) 100vw, 50vw"
-                                            className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                                        />
-                                    </div>
-                                </div>
+                            <article key={project.id} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                                <Link
+                                    href={`/realizacje/${project.id}`}
+                                    aria-label={`${project.title} — zobacz case study`}
+                                    className={`block lg:col-span-7 ${flip ? "lg:order-2" : ""}`}
+                                >
+                                    <DeviceStage
+                                        desktopSrc={project.imagePath}
+                                        mobileSrc={project.mobileGallery?.[0]}
+                                        title={project.title}
+                                        url={displayUrl(project)}
+                                        flip={flip}
+                                    />
+                                </Link>
 
-                                <div className="w-full md:w-1/2 flex flex-col justify-center relative z-20">
-                                    <div className="flex flex-wrap items-center gap-3 mb-6">
-                                        <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-sm text-xs font-bold border ${badge.color}`}>
-                                             {project.status}
-                                        </span>
-                                        <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{project.subtitle}</span>
+                                <div className={`lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                        <StatusBadge status={project.status} />
+                                        <span className="label">{project.subtitle}</span>
                                     </div>
 
-                                    <h3 className="heading-2 mb-4">{project.title}</h3>
-                                    <p className="text-body mb-8">{project.description}</p>
+                                    <h3 className="display display-lg mt-5">{project.title}</h3>
+                                    <p className="lead mt-5">{project.description}</p>
 
-                                    <div className="mb-8 pl-4 border-l-2 border-slate-900 dark:border-white">
-                                        <p className="text-sm font-bold text-slate-500 mb-1">Co to daje</p>
-                                        <p className="text-base text-slate-900 dark:text-slate-200 font-medium leading-relaxed">{project.businessImpact}</p>
+                                    <div className="mt-7 border-l-2 border-accent pl-5">
+                                        <p className="label">Co to daje</p>
+                                        <p className="mt-1.5 font-medium leading-relaxed text-ink">{project.businessImpact}</p>
                                     </div>
 
-                                    <div className="flex flex-wrap gap-2 mb-10">
+                                    <ul className="mt-7 flex flex-wrap gap-2" aria-label="Technologie">
                                         {project.techStack.map((tech) => (
-                                            <span key={tech} className="text-xs font-semibold text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 px-2 py-1 rounded-sm">
+                                            <li key={tech} className="chip">
                                                 {tech}
-                                            </span>
+                                            </li>
                                         ))}
-                                    </div>
+                                    </ul>
 
-                                    <Link href={`/realizacje/${project.id}`} className="btn-outline self-start group/btn">
+                                    <Link href={`/realizacje/${project.id}`} className="btn btn-ghost mt-9">
                                         Zobacz szczegóły
-                                        <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
+                                        <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
                                     </Link>
                                 </div>
-                            </div>
+                            </article>
                         );
                     })}
-                </div>
-
-                <div className="mt-24 md:mt-32 flex justify-center border-t border-slate-200 dark:border-slate-800 pt-16">
-                    <Link href="/realizacje" className="btn-primary group flex items-center gap-2">
-                        <Grid3X3 className="w-5 h-5" />
-                        Zobacz pełne portfolio
-                        <span className="text-xs ml-2 opacity-80 font-normal">({projects.length} projekty)</span>
-                    </Link>
                 </div>
             </div>
         </section>

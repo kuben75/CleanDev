@@ -1,37 +1,39 @@
-import dynamic from "next/dynamic";
+import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
+import Services from "@/components/sections/Services";
+import AutomationFlow from "@/components/sections/AutomationFlow";
+import Portfolio from "@/components/sections/Portfolio";
+import About from "@/components/sections/About";
+import Process from "@/components/sections/Process";
+import FAQ from "@/components/sections/FAQ";
+import Contact from "@/components/sections/Contact";
+import JsonLd from "@/components/JsonLd";
+import { siteConfig } from "@/config/site";
+import { faqPage, homePage, projectList } from "@/lib/seo";
 
-const About = dynamic(() => import("@/components/sections/About"), {
-    loading: () => <div className="min-h-[28rem]" />,
-});
-
-const Portfolio = dynamic(() => import("@/components/sections/Portfolio"), {
-    loading: () => <div className="min-h-[34rem]" />,
-});
-
-const Services = dynamic(() => import("@/components/sections/Services"), {
-    loading: () => <div className="min-h-[26rem]" />,
-});
-
-const Process = dynamic(() => import("@/components/sections/Process"), {
-    loading: () => <div className="min-h-[28rem]" />,
-});
-
-const FAQ = dynamic(() => import("@/components/sections/FAQ"), {
-    loading: () => <div className="min-h-[24rem]" />,
-});
-
-const Contact = dynamic(() => import("@/components/sections/Contact"), {
-    loading: () => <div className="min-h-[36rem]" />,
-});
+export const metadata: Metadata = {
+    alternates: { canonical: "/" },
+    openGraph: {
+        type: "website",
+        locale: siteConfig.locale,
+        siteName: siteConfig.shortName,
+        title: siteConfig.name,
+        description: siteConfig.description,
+        url: "/",
+    },
+};
 
 export default function Home() {
     return (
-        <main className="flex min-h-screen flex-col">
+        <main>
+            <JsonLd data={homePage()} />
+            <JsonLd data={faqPage("/")} />
+            <JsonLd data={projectList("/")} />
             <Hero />
-            <About />
-            <Portfolio />
             <Services />
+            <AutomationFlow />
+            <Portfolio />
+            <About />
             <Process />
             <FAQ />
             <Contact />

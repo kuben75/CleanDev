@@ -1,29 +1,27 @@
-import { ILogoProps } from "@/types/logo";
 import Link from "next/link";
-import Image from "next/image";
+import { ILogoProps } from "@/types/logo";
 
-export default function Logo({ withText = false, className = "" }: ILogoProps) {
+/** Znak "//" — dwa równoległoboki z logo. Pierwszy bierze kolor tekstu, drugi szmaragd. */
+export function SlashMark({ className = "", mono = false }: { className?: string; mono?: boolean }) {
     return (
-        <Link href="/" className={`inline-flex items-center gap-3 ${className}`}>
-            <Image
-                src="/logo.svg"
-                alt={withText ? "Logo" : "Automatyzuj.it"}
-                width={200}
-                height={48}
-                className="h-12 w-auto block dark:hidden"
-            />
-            <Image
-                src="/logo-dark.svg"
-                alt={withText ? "Logo" : "Automatyzuj.it"}
-                width={200}
-                height={48}
-                className="h-12 w-auto hidden dark:block"
-            />
-            {withText && (
-                <span className="text-3xl font-bold tracking-tighter text-slate-900 dark:text-white">
-                    Automatyzuj.it
-                </span>
-            )}
+        <svg viewBox="0 0 65 45" className={className} aria-hidden="true" focusable="false">
+            <path d="M0 45 25 0h15L15 45Z" fill="currentColor" />
+            <path d="M25 45 50 0h15L40 45Z" fill={mono ? "currentColor" : "var(--accent)"} />
+        </svg>
+    );
+}
+
+export default function Logo({ className = "" }: ILogoProps) {
+    return (
+        <Link
+            href="/"
+            aria-label="Automatyzuj.it — strona główna"
+            className={`group inline-flex items-center gap-2.5 text-ink ${className}`}
+        >
+            <SlashMark className="h-6 w-auto transition-transform duration-500 ease-out-expo group-hover:-skew-x-6" />
+            <span className="text-[1.3rem] font-extrabold leading-none tracking-[-0.045em] [font-stretch:108%]">
+                Automatyzuj<span className="text-accent-ink">.it</span>
+            </span>
         </Link>
     );
 }

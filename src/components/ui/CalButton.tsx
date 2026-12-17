@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getCalApi } from "@calcom/embed-react";
 import { Video } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
-export default function CalButton() {
+export default function CalButton({ className = "btn btn-ghost w-full" }: { className?: string }) {
     const [isLoaded, setIsLoaded] = useState(false);
     const buttonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -14,6 +14,7 @@ export default function CalButton() {
         const node = buttonRef.current;
         if (!node) return;
 
+        // Skrypt Cal.com ładuje się dopiero, gdy przycisk zbliża się do kadru
         const observer = new IntersectionObserver(
             (entries) => {
                 const [entry] = entries;
@@ -22,19 +23,21 @@ export default function CalButton() {
                 setIsLoaded(true);
                 observer.disconnect();
 
-                getCalApi({})
+                // Biblioteka Cal.com trafia do przeglądarki dopiero tutaj — nie obciąża pierwszego ładowania
+                import("@calcom/embed-react")
+                    .then(({ getCalApi }) => getCalApi({}))
                     .then((cal) => {
                         cal("ui", {
-                            styles: { branding: { brandColor: "#2563eb" } },
+                            styles: { branding: { brandColor: "#10b981" } },
                             hideEventTypeDetails: false,
-                            layout: "month_view"
+                            layout: "month_view",
                         });
                     })
                     .catch((error) => {
                         console.error("Failed to initialize Cal.com", error);
                     });
             },
-            { rootMargin: "200px" }
+            { rootMargin: "200px" },
         );
 
         observer.observe(node);
@@ -45,11 +48,12 @@ export default function CalButton() {
     return (
         <button
             ref={buttonRef}
-            data-cal-link="automatyzuj-oy1qys/30min"
+            type="button"
+            data-cal-link={siteConfig.calLink}
             data-cal-config='{"layout":"month_view"}'
-            className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 py-4 px-6 rounded-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className={className}
         >
-            <Video className="w-5 h-5"/>
+            <Video className="h-5 w-5" aria-hidden="true" />
             Zarezerwuj wideo-rozmowę
         </button>
     );
